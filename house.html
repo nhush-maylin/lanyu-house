@@ -1,0 +1,454 @@
+!DOCTYPE html
+html lang=zh-Hant
+head
+  meta charset=UTF-8 
+  meta name=viewport content=width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover 
+  title黑潮上的避風港：蘭嶼半地下屋（第 1 關）title
+  style
+     {
+      box-sizing border-box;
+      user-select none;
+      -webkit-user-select none;
+      -webkit-tap-highlight-color transparent;
+    }
+    html, body {
+      margin 0; padding 0;
+      width 100%; height 100%;
+      overflow hidden;
+      background #e8dec8;
+      font-family Noto Sans TC, Microsoft JhengHei, system-ui, sans-serif;
+    }
+    #gameContainer { position relative; width 100%; height 100%; overflow hidden; }
+    canvas { display block; width 100%; height 100%; touch-action none; cursor pointer; }
+    #hud {
+      position absolute;
+      top max(10px, env(safe-area-inset-top));
+      left 0; right 0;
+      padding 0 12px;
+      display flex; justify-content space-between; align-items center; gap 8px;
+      pointer-events none; z-index 10;
+    }
+    .hud-group { display flex; align-items center; gap 6px; flex-wrap wrap; }
+    .hud-pill {
+      background rgba(252, 246, 232, 0.95);
+      color #2f3e46;
+      font-weight 800; font-size 13px;
+      padding 6px 12px;
+      border-radius 999px;
+      box-shadow 0 2px 8px rgba(47, 62, 70, 0.18);
+      border 2px solid #3a2e25;
+      white-space nowrap;
+    }
+    .hud-pill.step { background #ffe599; color #5c3a00; border-color #b07d2b; }
+    #soundBtn { pointer-events auto; cursor pointer; }
+    #hintBanner {
+      position absolute;
+      top max(54px, calc(env(safe-area-inset-top) + 46px));
+      left 50%; transform translateX(-50%);
+      background rgba(252, 246, 232, 0.96);
+      color #4a3520;
+      border 2px solid #b07d2b;
+      border-radius 999px;
+      padding 7px 16px;
+      font-size 13.5px; font-weight 800;
+      white-space nowrap;
+      box-shadow 0 3px 10px rgba(0,0,0,0.14);
+      z-index 10; pointer-events none; display none;
+    }
+    .overlay {
+      position absolute; inset 0;
+      display flex; justify-content center; align-items center;
+      background rgba(42, 34, 28, 0.56);
+      backdrop-filter blur(4px);
+      z-index 20; padding 16px;
+    }
+    .overlay.hidden { display none; }
+    .card {
+      background #fcf6e8;
+      border 4px solid #3a2e25;
+      border-radius 24px;
+      max-width 440px; width 100%;
+      padding 24px 20px;
+      text-align center;
+      box-shadow 0 18px 40px rgba(34, 28, 22, 0.35);
+      position relative; overflow hidden;
+    }
+    .tao-stripe {
+      position absolute; left 0; right 0; height 10px;
+      background repeating-linear-gradient(90deg, #b83b3b 0px, #b83b3b 20px, #fcf6e8 20px, #fcf6e8 40px, #2b241f 40px, #2b241f 60px);
+    }
+    .tao-stripe.top { top 0; }
+    .tao-stripe.bottom { bottom 0; }
+    .card h1 { margin 8px 0 4px; font-size 22px; color #264653; }
+    .subtitle { font-size 13px; color #b83b3b; font-weight 800; margin-bottom 10px; }
+    .rules {
+      text-align left;
+      background #eef5ee;
+      border-radius 14px;
+      padding 12px 14px; margin 10px 0 16px;
+      font-size 13.5px; line-height 1.7; color #264653;
+      border 2px solid #b7d4be;
+    }
+    .rules b { color #b83b3b; }
+    .btn {
+      background #b83b3b; color #fcf6e8;
+      border 3px solid #2b241f; border-radius 999px;
+      font-size 16px; font-weight 800;
+      padding 11px 30px; cursor pointer;
+      box-shadow 0 4px 0 #2b241f;
+    }
+    .btnactive { transform translateY(2px); box-shadow 0 2px 0 #2b241f; }
+    .tip-box {
+      background #fff3cd;
+      border-left 5px solid #b07d2b;
+      padding 10px 12px; border-radius 10px;
+      text-align left; font-size 13.5px; line-height 1.65; color #4a3520;
+      margin 12px 0 16px;
+    }
+  style
+head
+body
+  div id=gameContainer
+    canvas id=gameCanvascanvas
+
+    div id=hud
+      div class=hud-group
+        div class=hud-pill第 1 關：蓋半地下屋div
+        div class=hud-pill step id=stepPill步驟 1  4div
+      div
+      button id=soundBtn class=hud-pill type=button🔊 開button
+    div
+
+    div id=hintBannerdiv
+
+    div id=startOverlay class=overlay
+      div class=card
+        div class=tao-stripe topdiv
+        h1黑潮上的避風港h1
+        div class=subtitle蘭嶼達悟族半地下屋（Vahay）・第一關原型div
+        div class=rules
+          divb① 挖掘基地b：在土坡框線內來回滑動，挖出避風凹地。div
+          divb② 砌卵石牆b：把圓卵石拖曳到兩側擋土牆凹槽堆疊。div
+          divb③ 卡榫木構b：立起b主柱（Tomok）b、側柱、橫樑與斜屋架。div
+          divb④ 鋪設茅草b：五節芒茅草必須b由下而上b鋪疊，才不會漏水！div
+        div
+        button id=startBtn class=btn type=button開始蓋房子button
+        div class=tao-stripe bottomdiv
+      div
+    div
+
+    div id=doneOverlay class=overlay hidden
+      div class=card
+        div class=tao-stripe topdiv
+        h1完工！抵擋強風成功！h1
+        div class=subtitle半地下屋（Vahay）順利通過季風考驗div
+        div class=tip-box
+          🏡 b達悟族的建築智慧：bbr
+          半地下屋藏在低窪凹地並以卵石擋土，木構採b無鐵釘卡榫b更有彈性，搭配b由下而上鋪疊的五節芒低斜屋頂b，讓強烈海風順著屋頂滑過，成為最安穩的避風港！
+        div
+        button id=restartBtn class=btn type=button再蓋一次button
+        div class=tao-stripe bottomdiv
+      div
+    div
+  div
+
+  script
+    (function() {
+      var canvas = document.getElementById('gameCanvas');
+      var ctx = canvas.getContext('2d');
+      var W = window.innerWidth  390;
+      var H = window.innerHeight  700;
+      var DPR = Math.min(window.devicePixelRatio  1, 2);
+      var sf = 1;
+      var groundY = H  0.62;
+
+      var stepPill = document.getElementById('stepPill');
+      var hintBanner = document.getElementById('hintBanner');
+      var soundBtn = document.getElementById('soundBtn');
+      var startOverlay = document.getElementById('startOverlay');
+      var doneOverlay = document.getElementById('doneOverlay');
+      var startBtn = document.getElementById('startBtn');
+      var restartBtn = document.getElementById('restartBtn');
+
+       ===== 音效系統 =====
+      var soundEnabled = true;
+      var audioCtx = null;
+      function ensureAudio() {
+        try {
+          if (!audioCtx) {
+            var AC = window.AudioContext  window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        } catch (e) {}
+      }
+      function playTone(freq, dur, type, vol, slideTo) {
+        if (!soundEnabled) return;
+        try {
+          ensureAudio(); if (!audioCtx) return;
+          var now = audioCtx.currentTime;
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = type  'sine';
+          osc.frequency.setValueAtTime(freq  520, now);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + (dur  0.12));
+          gain.gain.setValueAtTime(vol  0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + (dur  0.12));
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + (dur  0.12) + 0.02);
+        } catch (e) {}
+      }
+      function playNoise(dur, freq, vol) {
+        if (!soundEnabled) return;
+        try {
+          ensureAudio(); if (!audioCtx) return;
+          var now = audioCtx.currentTime;
+          var len = Math.floor(audioCtx.sampleRate  dur);
+          var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          var data = buf.getChannelData(0);
+          for (var i = 0; i  len; i++) data[i] = (Math.random()  2 - 1)  (1 - i  len);
+          var src = audioCtx.createBufferSource(); src.buffer = buf;
+          var filter = audioCtx.createBiquadFilter();
+          filter.type = 'bandpass'; filter.frequency.value = freq  700;
+          var gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(vol  0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+          src.start(now);
+        } catch (e) {}
+      }
+      function playDig() { playNoise(0.08, 420, 0.09); }
+      function playStone() { playTone(210 + Math.random()  50, 0.09, 'triangle', 0.16, 120); }
+      function playWood() { playTone(320 + Math.random()  70, 0.11, 'square', 0.07, 190); }
+      function playThatch() { playNoise(0.14, 1800, 0.08); }
+      function playWind() { playNoise(0.8, 380, 0.09); }
+      function playFanfare() {
+        var ns = [523, 659, 784, 1046];
+        for (var i = 0; i  ns.length; i++) {
+          (function(n, idx) { setTimeout(function() { playTone(n, 0.22, 'triangle', 0.12); }, idx  90); })(ns[i], i);
+        }
+      }
+      soundBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled  '🔊 開'  '🔇 關';
+      });
+
+       ===== 遊戲狀態 =====
+      var phase = 'start';  start  build  wind  done
+      var step = 0;  0挖土 1卵石牆 2木構 3茅草
+      var elapsed = 0, lastTime = 0;
+      var pointerDown = false, pointerX = 0, pointerY = 0;
+      var particles = [], floatingTexts = [], windLines = [];
+      var draggingItem = null;
+      var windTimer = 0;
+
+       步驟 0：挖土進度
+      var digProgress = 0;
+
+       步驟 1：卵石擋土牆
+      var stoneSlots = [];
+      var stonePool = [];
+
+       步驟 2：卡榫木構
+      var woodParts = [];
+
+       步驟 3：五節芒茅草（必須由下層 layer 0 → 上層 layer 2）
+      var thatchSlots = [];
+      var thatchPool = [];
+
+      function addFloat(x, y, text, color) {
+        floatingTexts.push({ x x, y y, text text, color color  '#fcf6e8', life 1.0, maxLife 1.0 });
+      }
+      function burst(x, y, color, count) {
+        for (var i = 0; i  (count  10); i++) {
+          var a = Math.random()  Math.PI  2;
+          var sp = 50 + Math.random()  90;
+          particles.push({ x x, y y, vx Math.cos(a)  sp, vy Math.sin(a)  sp, r 3 + Math.random()  3, color color, life 0.5, maxLife 0.5 });
+        }
+      }
+
+      function setupPositions() {
+        var cx = W  2;
+        groundY = Math.min(H  0.62, H - 220);
+        sf = Math.max(0.75, Math.min(1.12, Math.min(W  440, H  640)));
+
+         卵石擋土牆槽位（左右各 3 顆）
+        stoneSlots = [
+          { x cx - 135  sf, y groundY - 12  sf, filled false },
+          { x cx - 135  sf, y groundY - 38  sf, filled false },
+          { x cx - 135  sf, y groundY - 64  sf, filled false },
+          { x cx + 135  sf, y groundY - 12  sf, filled false },
+          { x cx + 135  sf, y groundY - 38  sf, filled false },
+          { x cx + 135  sf, y groundY - 64  sf, filled false }
+        ];
+        if (stonePool.length === 0) {
+          for (var i = 0; i  6; i++) {
+            stonePool.push({
+              id i, placed false,
+              x W  (0.14 + i  0.144), y H  0.84,
+              homeX W  (0.14 + i  0.144), homeY H  0.84
+            });
+          }
+        } else {
+          for (var j = 0; j  stonePool.length; j++) {
+            stonePool[j].homeX = W  (0.14 + j  0.144);
+            stonePool[j].homeY = H  0.84;
+            if (!stonePool[j].placed) { stonePool[j].x = stonePool[j].homeX; stonePool[j].y = stonePool[j].homeY; }
+          }
+        }
+
+         木構部件（主柱 Tomok、左右柱、橫樑、左右斜屋架）
+        var defs = [
+          { id 'main', label '主柱(Tomok)', tx cx, ty groundY - 60  sf, w 16  sf, h 118  sf, rot 0, color '#6f4518' },
+          { id 'leftP', label '左柱', tx cx - 96  sf, ty groundY - 40  sf, w 14  sf, h 78  sf, rot 0, color '#8b5e34' },
+          { id 'rightP', label '右柱', tx cx + 96  sf, ty groundY - 40  sf, w 14  sf, h 78  sf, rot 0, color '#8b5e34' },
+          { id 'beam', label '橫樑', tx cx, ty groundY - 82  sf, w 222  sf, h 14  sf, rot 0, color '#9c6644' },
+          { id 'rafterL', label '左屋架', tx cx - 72  sf, ty groundY - 102  sf, w 158  sf, h 12  sf, rot -0.32, color '#a47148' },
+          { id 'rafterR', label '右屋架', tx cx + 72  sf, ty groundY - 102  sf, w 158  sf, h 12  sf, rot 0.32, color '#a47148' }
+        ];
+        if (woodParts.length === 0) {
+          for (var k = 0; k  defs.length; k++) {
+            var d = defs[k];
+            var hx = W  (0.12 + k  0.15);
+            var hy = H  0.85;
+            woodParts.push({
+              id d.id, label d.label, tx d.tx, ty d.ty, w d.w, h d.h, rot d.rot, color d.color,
+              x hx, y hy, homeX hx, homeY hy, placed false
+            });
+          }
+        } else {
+          for (var m = 0; m  woodParts.length; m++) {
+            woodParts[m].tx = defs[m].tx; woodParts[m].ty = defs[m].ty;
+            woodParts[m].w = defs[m].w; woodParts[m].h = defs[m].h;
+            woodParts[m].homeX = W  (0.12 + m  0.15); woodParts[m].homeY = H  0.85;
+            if (!woodParts[m].placed) { woodParts[m].x = woodParts[m].homeX; woodParts[m].y = woodParts[m].homeY; }
+          }
+        }
+
+         五節芒茅草槽位（分下層 layer0、中層 layer1、上層 layer2）
+        thatchSlots = [
+          { layer 0, side -1, x cx - 118  sf, y groundY - 84  sf, rot -0.32, filled false },
+          { layer 0, side 1, x cx + 118  sf, y groundY - 84  sf, rot 0.32, filled false },
+          { layer 1, side -1, x cx - 72  sf, y groundY - 102  sf, rot -0.32, filled false },
+          { layer 1, side 1, x cx + 72  sf, y groundY - 102  sf, rot 0.32, filled false },
+          { layer 2, side 0, x cx, y groundY - 122  sf, rot 0, filled false }
+        ];
+        if (thatchPool.length === 0) {
+          for (var t = 0; t  5; t++) {
+            var tx = W  (0.16 + t  0.17);
+            thatchPool.push({ id t, x tx, y H  0.85, homeX tx, homeY H  0.85, placed false, rot 0 });
+          }
+        }
+      }
+
+      function resetGame() {
+        phase = 'build';
+        step = 0;
+        digProgress = 0;
+        stonePool = []; woodParts = []; thatchPool = [];
+        windLines = [];
+        draggingItem = null;
+        setupPositions();
+        updateStepUI();
+      }
+
+      function updateStepUI() {
+        stepPill.textContent = '步驟 ' + (step + 1) + '  4';
+        hintBanner.style.display = 'block';
+        if (step === 0) hintBanner.textContent = '⛏️ 在虛線土坡裡來回滑動，挖出避風凹地！';
+        else if (step === 1) hintBanner.textContent = '🪨 把圓形卵石拖曳到兩側擋土牆堆疊';
+        else if (step === 2) hintBanner.textContent = '🪵 拖曳主柱(Tomok)、側柱、橫樑與斜屋架';
+        else if (step === 3) hintBanner.textContent = '🌾 由下而上鋪設五節芒茅草（先鋪最下排）';
+      }
+
+      window.addEventListener('resize', function() {
+        W = window.innerWidth  390;
+        H = window.innerHeight  700;
+        DPR = Math.min(window.devicePixelRatio  1, 2);
+        canvas.width = W  DPR;
+        canvas.height = H  DPR;
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        setupPositions();
+      });
+      W = window.innerWidth  390; H = window.innerHeight  700;
+      canvas.width = W  DPR; canvas.height = H  DPR;
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      setupPositions();
+
+      startBtn.addEventListener('click', function() {
+        ensureAudio(); playTone(560, 0.14, 'triangle');
+        startOverlay.classList.add('hidden');
+        resetGame();
+      });
+      restartBtn.addEventListener('click', function() {
+        ensureAudio(); playTone(560, 0.14, 'triangle');
+        doneOverlay.classList.add('hidden');
+        resetGame();
+      });
+
+      function onDown(x, y) {
+        ensureAudio();
+        pointerDown = true; pointerX = x; pointerY = y;
+        if (phase !== 'build') return;
+
+        if (step === 1) {
+          for (var i = 0; i  stonePool.length; i++) {
+            var s = stonePool[i];
+            if (!s.placed && Math.hypot(x - s.x, y - s.y)  34  sf) {
+              draggingItem = { type 'stone', obj s }; playStone(); return;
+            }
+          }
+        } else if (step === 2) {
+          for (var j = 0; j  woodParts.length; j++) {
+            var wp = woodParts[j];
+            if (!wp.placed && Math.hypot(x - wp.x, y - wp.y)  42  sf) {
+              draggingItem = { type 'wood', obj wp }; playWood(); return;
+            }
+          }
+        } else if (step === 3) {
+          for (var k = 0; k  thatchPool.length; k++) {
+            var th = thatchPool[k];
+            if (!th.placed && Math.hypot(x - th.x, y - th.y)  40  sf) {
+              draggingItem = { type 'thatch', obj th }; playThatch(); return;
+            }
+          }
+        }
+      }
+
+      function onMove(x, y) {
+        var dx = x - pointerX;
+        pointerX = x; pointerY = y;
+        if (phase !== 'build') return;
+
+        if (step === 0 && pointerDown) {
+          var cx = W  2;
+          if (Math.abs(x - cx)  150  sf && y  groundY - 90  sf && y  groundY + 40  sf) {
+            digProgress = Math.min(1, digProgress + Math.abs(dx)  (460  sf));
+            if (Math.random()  0.25) {
+              playDig();
+              burst(x, y, '#9c6644', 3);
+            }
+            if (digProgress = 1) {
+              step = 1;
+              playFanfare();
+              addFloat(cx, groundY - 90  sf, '避風凹地完成！', '#ffe599');
+              updateStepUI();
+            }
+          }
+        } else if (draggingItem) {
+          draggingItem.obj.x = x;
+          draggingItem.obj.y = y;
+        }
+      }
+
+      function onUp() {
+        pointerDown = false;
+        if (!draggingItem) return;
+        var item = draggingItem.obj;
+
+        if (draggingItem.type === 'stone') {
+          var snapped = false;
+          for (var i = 0; i  stoneSlots.length; i++) {
+            var sl = stoneSlots[i];
+            if (!sl.
